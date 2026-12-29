@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canicas</title>
 <meta name="claude:search" content="Canicas is a visual budgeting and savings app in Spanish. Each goal or monthly budget is a glass jar: marbles fall in when you save and leave when you spend. You create jars, log savings and expenses, set a goal date and share a jar between several people, each with their own marble colour. Soft tinted background, glossy glass jar in the centre, list of movements beside it. Also: savings tracker, money jar, hucha, presupuesto, budget planner like Marble.">
+<meta name="theme-color" content="#e8eefb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=Onest:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,700&display=swap">
@@ -426,7 +430,7 @@ function status(j,bal){
   return n>1?`Faltan ${f(left)}: ${f(Math.ceil(left/n/100)*100)} al mes y llegas.`:`Faltan ${f(left)} y queda menos de un mes y medio.`;
 }
 const call=(el,y,top,val,bottom)=>{el.hidden=false;el.style.setProperty('--y',y);el.className='call'+(val.length>8?' long':'');el.innerHTML=(top?`<span>${esc(top)}</span>`:'')+`<b>${esc(val)}</b><span>${esc(bottom)}</span>`};
-let pending=null,wasFull={};
+let pending=null,wasFull={},bar=0;
 function render(){
   const foc=document.activeElement?.id,wait=!ready,j=wait?null:jarNow();
   $('note').hidden=!(demo()||localOnly&&ready||fail&&ready);$('first').hidden=!demo();
@@ -437,6 +441,7 @@ function render(){
   if(sel!==j.id){sel=j.id;who='all'}
   if(!people(j).some(p=>p.id===who))who='all';
   document.documentElement.dataset.tint=TINT[j.tint]?j.tint:'cielo';
+  clearTimeout(bar);bar=setTimeout(()=>document.querySelector('[name=theme-color]').content=getComputedStyle(document.body).backgroundColor,450);
   $('shelf').innerHTML=sorted().map(x=>{const b=balance(x);return`<li><button id="s-${esc(x.id)}" data-jar="${esc(x.id)}"${x===j?' aria-current="true"':''}>${mini(x)}<span><em>${esc(x.name)}</em><small>${Math.max(0,Math.floor(b/x.goal*100))} %</small></span></button></li>`}).join('');
   $('name').textContent=j.name;
   const P=people(j),month=j.type==='month',tabs=!month&&P.length>1;
@@ -569,6 +574,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready)ren
 
 const state=()=>({sel,who,form:$('dm').open?{f:'m',kind:em.kind,id:em.id,v:readMove()}:$('dj').open?{f:'j',id:ej.id,v:readJar()}:null});
 function start(s){sel=s?.sel||pick('canicas-sel');who=s?.who||'all';pending=s?.form||null;render();connect()}
+// Fuera de Claude: app instalable, y se pide al navegador que no borre los datos por falta de espacio
+if(!window.claude&&isSecureContext&&location.protocol.startsWith('http')){navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
 window.claude?.hot?.snapshot?.(state);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
