@@ -228,10 +228,10 @@ $('defs').innerHTML=Object.entries(COL).map(([k,[,l,m,d]])=>`<radialGradient id=
 const col=c=>COL[c]?c:'azul',ball=c=>`<svg class="m" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#m-${col(c)}"/></svg>`;
 
 /* ---------- Dinero y fechas ---------- */
-const CUR=['EUR','USD','MXN','ARS','COP','CLP','PEN','UYU','GBP'];
+const CUR=['USD','EUR','MXN','ARS','COP','CLP','PEN','UYU','GBP'];
 const lang=/^es/i.test(navigator.language)?navigator.language:'es-ES';
-const myCur=({MX:'MXN',AR:'ARS',CO:'COP',CL:'CLP',PE:'PEN',UY:'UYU',US:'USD',EC:'USD',SV:'USD'})[lang.split('-').pop().toUpperCase()]||'EUR';
-const money=(c,cur,sign)=>new Intl.NumberFormat(lang,{style:'currency',currency:CUR.includes(cur)?cur:'EUR',currencyDisplay:'narrowSymbol',useGrouping:'always',minimumFractionDigits:c%100?2:0,maximumFractionDigits:2,signDisplay:sign?'exceptZero':'auto'}).format(c/100);
+const myCur='USD';
+const money=(c,cur,sign)=>new Intl.NumberFormat(lang,{style:'currency',currency:CUR.includes(cur)?cur:myCur,currencyDisplay:'narrowSymbol',useGrouping:'always',minimumFractionDigits:c%100?2:0,maximumFractionDigits:2,signDisplay:sign?'exceptZero':'auto'}).format(c/100);
 function parse(s){
   s=String(s).replace(/[^\d.,]/g,'');
   const p=s.lastIndexOf('.'),c=s.lastIndexOf(',');let dec='';
