@@ -50,10 +50,9 @@ header .pill{font-size:15px;padding:0 15px}
 
 #shelf{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px;margin:0 -3px;list-style:none;scrollbar-width:none}
 #shelf li{flex:none;scroll-snap-align:start}
-#shelf button{display:flex;align-items:center;gap:7px;min-height:48px;padding:0 14px 0 9px;border-radius:24px;font-size:15px;color:var(--soft);white-space:nowrap}
+#shelf button{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;font-size:15px;color:var(--soft);white-space:nowrap}
 #shelf button:hover{color:var(--ink)}
 #shelf button[aria-current]{background:var(--bg2);color:var(--ink);font-weight:600}
-#shelf svg{width:23px;height:35px}
 #shelf span{max-width:200px;overflow:hidden;text-overflow:ellipsis}
 
 main{display:grid;gap:20px;padding-block:4px 120px}
@@ -412,12 +411,6 @@ function shake(f=1){if(still.matches)return;for(const b of B)if(!b.out){b.vy-=(2
 $('jar').addEventListener('pointerdown',()=>shake());
 
 /* ---------- Pintar la página ---------- */
-function mini(j){
-  const parts=share(j),tot=parts.reduce((s,p)=>s+p.v,0),n=Math.min(17,tot>0?Math.max(1,Math.round(tot/j.goal*15)):0),list=[];
-  let acc=0;for(const p of parts){acc+=p.v;while(list.length<Math.round(tot?acc/tot*n:0))list.push(col(p.c))}
-  const g=TINT[j.tint]?.[1]||TINT.cielo[1];
-  return`<svg viewBox="0 0 44 66" aria-hidden="true"><path d="M12 6V10C12 14 3 14 3 21V56Q3 64 11 64H33Q41 64 41 56V21C41 14 32 14 32 10V6Z" fill="${g}" fill-opacity=".45" stroke="${g}" stroke-width="1.5"/>${list.map((c,i)=>{const r=Math.floor(i/4);return`<use href="#m-${c}" transform="translate(${8.500+(i%4)*8.6+(r%2?1:0)} ${58-r*8.2}) scale(.088)"/>`}).join('')}<rect x="10" y="2.500" width="24" height="5" rx="2.500" fill="${g}"/><path d="M7.500 24V48" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/></svg>`;
-}
 const pct=(v,j)=>Math.max(0,Math.floor(v/j.goal*100+1e-9))+' %';
 function status(j,bal){ // HTML: solo cifras con formato propio
   const f=c=>`<b>${esc(money(c,j.cur))}</b>`,now=day(today());
@@ -446,7 +439,7 @@ function render(){
   if(!people(j).some(p=>p.id===who))who='all';
   document.documentElement.dataset.tint=TINT[j.tint]?j.tint:'cielo';
   clearTimeout(bar);bar=setTimeout(()=>document.querySelector('[name=theme-color]').content=getComputedStyle(document.body).backgroundColor,450);
-  $('shelf').innerHTML=sorted().map(x=>{return`<li><button id="s-${esc(x.id)}" aria-label="${esc(x.name)}, ${pct(balance(x),x)}" data-jar="${esc(x.id)}"${x===j?' aria-current="true"':''}>${mini(x)}<span>${esc(x.name)}</span></button></li>`}).join('');
+  $('shelf').innerHTML=sorted().map(x=>{return`<li><button id="s-${esc(x.id)}" aria-label="${esc(x.name)}, ${pct(balance(x),x)}" data-jar="${esc(x.id)}"${x===j?' aria-current="true"':''}><span>${esc(x.name)}</span></button></li>`}).join('');
   $('name').textContent=j.name;
   const P=people(j),month=j.type==='month',tabs=!month&&P.length>1;
   $('tabs').hidden=!tabs;
